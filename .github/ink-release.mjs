@@ -4,8 +4,8 @@ import { execFileSync, spawnSync } from "node:child_process";
 const config = Bun.TOML.parse(await readFile("ink.toml", "utf8"));
 const versionPattern = /^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/;
 const output = async (values) => {
-  for (const [name, value] of Object.entries(values))
-    await appendFile(process.env.GITHUB_OUTPUT, `${name}=${value}\n`);
+  const lines = Object.entries(values).map(([name, value]) => `${name}=${value}\n`);
+  await appendFile(process.env.GITHUB_OUTPUT, lines.join(""));
 };
 const run = (args) => execFileSync(args[0], args.slice(1), { encoding: "utf8" }).trim();
 
@@ -71,7 +71,8 @@ switch (process.argv[2]) {
   case "signing": {
     config.signing = {
       keystore: `${process.env.RUNNER_TEMP}/ink-release.jks`,
-      key_alias: process.env.INK_KEY_ALIAS || "app",
+      key_alias: process.env.INK_KEY_ALIAS,
+      certificate_sha256: process.env.INK_SIGNING_CERT_SHA256,
     };
     await writeFile("ink.toml", Bun.TOML.stringify(config) + "\n");
     break;
