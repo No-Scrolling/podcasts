@@ -1,4 +1,4 @@
-import { Screen, Button, Toggle, Text, ErrorState, LoadingState, useSnapshot, useAction } from "ink";
+import { app, Screen, Button, Toggle, Text, ErrorState, LoadingState, useSnapshot, useAction } from "ink";
 import { appearance, hideImages } from "../../lib/appearance";
 import { playbackSettings } from "../../lib/playback-settings";
 export default function Settings() {
@@ -8,7 +8,7 @@ export default function Settings() {
   const save = useAction((invert: boolean) => appearance.set(invert ? "light" : "dark"));
   const playback = useSnapshot(playbackSettings);
   const savePlayNext = useAction((playNext: boolean) => playbackSettings.update(current => ({ ...current, playNext })));
-  return <Screen title="Settings">
+  return <Screen title={`Settings (v${app.version})`}>
     {saved.status === "loading" ? <LoadingState /> : saved.status === "error"
       ? <ErrorState message={saved.error.message} onRetry={() => { void appearance.get(); }} />
       : <Toggle label="Invert Colours" value={saved.data === "light"} onChange={save.run} />}
