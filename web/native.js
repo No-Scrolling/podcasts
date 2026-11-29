@@ -1,6 +1,16 @@
 // Browser versions of the app's Android adapters (android/kotlin/).
 
-export default function podcastModules({ NativeError, proxyFetch, emit }) {
+// Shows the demo starts with starred. Once a visitor changes their shows, theirs are kept.
+const STARRED = [
+  { id: "304557271", title: "Triforce!", author: "Pickaxe", feed: "https://feeds.megaphone.fm/NSR9016694791",
+    artwork: "https://is1-ssl.mzstatic.com/image/thumb/Podcasts211/v4/49/4f/01/494f016a-c1a1-446e-8949-fa2c365e986d/mza_2937983990510882489.jpeg/600x600bb.jpg" },
+  { id: "1296350485", title: "Darknet Diaries", author: "Jack Rhysider", feed: "https://podcast.darknetdiaries.com",
+    artwork: "https://is1-ssl.mzstatic.com/image/thumb/Podcasts122/v4/3a/80/a7/3a80a7db-5620-f77b-9935-016e61cc2fbc/mza_9399859904175514567.jpg/600x600bb.jpg" },
+];
+
+export default function podcastModules({ NativeError, proxyFetch, emit, modules }) {
+  void modules.store.get({ key: "podcasts.shows" }).then(saved => saved === "null"
+    && modules.store.replace({ key: "podcasts.shows", version: 1, value: JSON.stringify(STARRED) }));
   const catalogues = new Map();
   const remember = catalogue => {
     catalogues.delete(catalogue.show.id);
