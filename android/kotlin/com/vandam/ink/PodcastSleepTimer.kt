@@ -76,6 +76,7 @@ internal class PodcastSleepTimer(activity: MainActivity) : NativeAdapter {
                 .setConnectionHints(Bundle().apply {
                     putBoolean("ink.controller", true)
                     putString("ink.session", "podcasts")
+                    putString("ink.usage", "speech")
                 }).buildAsync()
             connection = future
             future.addListener({

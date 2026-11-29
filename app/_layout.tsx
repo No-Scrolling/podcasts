@@ -11,7 +11,7 @@ import { saveProgress } from "../lib/progress";
 
 export default function Layout() {
   useAppearance();
-  const player = usePlayer({ session: "podcasts", mode: "detached", usage: "speech" });
+  const player = usePlayer({ session: "podcasts", mode: "detached", usage: "speech", cache: true });
   useDownloadCleanup(player);
   const autoplay = useAutoplay(player);
   const current = useRef(player.state);

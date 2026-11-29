@@ -1,4 +1,4 @@
-import { Screen, Field, Toggle, Text, ErrorState, LoadingState, useSnapshot, useAction } from "ink";
+import { Screen, Toggle, Text, ErrorState, LoadingState, useSnapshot, useAction } from "ink";
 import { playbackSettings } from "../../lib/playback-settings";
 
 export default function PlayerSettings() {
@@ -7,11 +7,7 @@ export default function PlayerSettings() {
   return <Screen title="Player">
     {saved.status === "loading" ? <LoadingState /> : saved.status === "error"
       ? <ErrorState message={saved.error.message} onRetry={() => { void playbackSettings.get(); }} />
-      : <>
-        <Field label="Seek back by" href="/settings/seek-back">{saved.data.back} seconds</Field>
-        <Field label="Seek forward by" href="/settings/seek-forward">{saved.data.forward} seconds</Field>
-        <Toggle label="Play next episode" value={saved.data.playNext} onChange={save.run} />
-      </>}
+      : <Toggle label="Play next episode" value={saved.data.playNext} onChange={save.run} />}
     {save.status === "error" && <Text>{save.error.message}</Text>}
   </Screen>;
 }

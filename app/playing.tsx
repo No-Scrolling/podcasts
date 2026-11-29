@@ -5,7 +5,6 @@ import { download, downloadDone, schedule, graphicEq } from "ink/icons";
 import { downloads, downloadEpisode, removeDownload } from "../lib/downloads";
 import { useSleepTimer } from "../lib/sleep-timer";
 import { currentEpisode } from "../lib/current-episode";
-import { playbackSettings } from "../lib/playback-settings";
 export default function Playing() {
   const showImages = useShowImages();
   const player = usePodcastPlayer();
@@ -20,13 +19,11 @@ export default function Playing() {
     const episode = await currentEpisode.get();
     await downloadEpisode(item.id, existing?.url ?? item.src, item.title, { artist: item.artist, artwork: item.artwork, duration: state.duration, date: episode.id === item.id ? episode.date : existing?.date });
   });
-  const saved = useSnapshot(playbackSettings);
   const recover = useAction(player.toggle);
   if (transfer.status === "error") return <Screen title="Download"><ErrorState message={transfer.error.message} onRetry={transfer.run} /></Screen>;
   const error = state.error ?? (recover.status === "error" ? recover.error : null);
   if (error) return <Screen title="Playing"><ErrorState message={error.message} onRetry={recover.run} /></Screen>;
-  if (saved.status === "error") return <Screen title="Playing"><ErrorState message={saved.error.message} onRetry={() => { void playbackSettings.get(); }} /></Screen>;
-  if (!state.ready || saved.status === "loading") return <Screen title="Playing"><LoadingState /></Screen>;
+  if (!state.ready) return <Screen title="Playing"><LoadingState /></Screen>;
   if (!state.current) return <Screen title="Playing"><EmptyState title="Nothing playing" /></Screen>;
   const item = state.current;
   const entry = downloaded.status === "ready" ? downloaded.data.find(entry => entry.id === item.id) : undefined;
@@ -41,6 +38,6 @@ export default function Playing() {
     artists={[{ name: item.artist ?? "", onPress: showId ? () => navigate({ path: "/show/[id]", params: { id: showId } }) : undefined }]}
     actions={[downloadAction, { icon: schedule, selected: timer.status === "ready" && timer.data.mode !== "off", onPress: () => navigate("/sleep-timer") }, { icon: graphicEq, selected: state.skipSilence || state.voiceBoost, onPress: () => navigate("/effects") }, { label: `${state.speed}x`, onPress: () => navigate("/speed") }]}
     playback={player}
-    previous={{ kind: "skip", seconds: saved.data.back }}
-    next={{ kind: "skip", seconds: saved.data.forward }} />;
+    previous={{ kind: "skip", seconds: 15 }}
+    next={{ kind: "skip", seconds: 15 }} />;
 }
